@@ -1,58 +1,67 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Map, Compass, CloudSun, Backpack, BookOpen, Shield, Users, Route, Globe } from "lucide-react";
-import TiltCard from "@/components/TiltCard";
 import { useRef, useState } from "react";
+import { isWebFeatureEnabled, type PlatformFeature } from "@/config/platformCapabilities";
 
 const features = [
   {
+    featureId: "offlineMaps" as PlatformFeature,
     icon: Map,
     title: "Offline Maps",
-    description: "Download regions and navigate without signal. Full topographic detail when you need it most.",
+    description: "Download regions and navigate without signal in the mobile app. Web keeps planning tools online.",
     color: "from-primary/20 to-accent/10",
   },
   {
+    featureId: "arScanner" as PlatformFeature,
     icon: Compass,
     title: "AR Trail Scanner",
-    description: "Point your camera at the trail ahead. AR overlays show waypoints, elevation, and hazards in real-time.",
+    description: "Point your camera at the trail ahead. AR overlays are available in the Android and iOS app.",
     color: "from-accent/20 to-primary/10",
   },
   {
+    featureId: "weatherIntelligence" as PlatformFeature,
     icon: CloudSun,
     title: "Weather Intelligence",
     description: "Hyper-local forecasts with storm alerts. Cached offline so you're never caught off guard.",
     color: "from-secondary/30 to-primary/10",
   },
   {
+    featureId: "gearManagement" as PlatformFeature,
     icon: Backpack,
     title: "Gear Management",
     description: "Track your equipment, get weight estimates, and receive smart packing suggestions per trip.",
     color: "from-primary/15 to-secondary/15",
   },
   {
+    featureId: "trailGuides" as PlatformFeature,
     icon: BookOpen,
     title: "50+ Trail Guides",
     description: "Comprehensive guides covering terrain types, survival tips, and local flora & fauna.",
     color: "from-accent/15 to-primary/15",
   },
   {
+    featureId: "safetyEmergency" as PlatformFeature,
     icon: Shield,
     title: "Safety & Emergency",
     description: "One-tap SOS with GPS coordinates. Emergency contacts and safety protocols always accessible.",
     color: "from-destructive/10 to-primary/10",
   },
   {
+    featureId: "groupSync" as PlatformFeature,
     icon: Users,
     title: "Group Sync",
-    description: "Real-time location sharing with your crew. Stay connected even in remote areas.",
+    description: "Real-time location sharing with your crew is currently available in the mobile app.",
     color: "from-secondary/20 to-accent/10",
   },
   {
+    featureId: "tripPlanner" as PlatformFeature,
     icon: Route,
     title: "Trip Planner",
     description: "AI-powered safety analysis, route optimization, and itinerary management for every expedition.",
     color: "from-primary/20 to-secondary/10",
   },
   {
+    featureId: "countryExplorer" as PlatformFeature,
     icon: Globe,
     title: "Country Explorer",
     description: "Discover outdoor destinations worldwide with terrain data, regulations, and local insights.",
@@ -69,6 +78,7 @@ const container = {
 
 const FeatureCard = ({ feature, index }: { feature: typeof features[0]; index: number }) => {
   const [isFlipped, setIsFlipped] = useState(false);
+  const isAvailableOnWeb = isWebFeatureEnabled(feature.featureId);
 
   return (
     <motion.div
@@ -87,13 +97,18 @@ const FeatureCard = ({ feature, index }: { feature: typeof features[0]; index: n
         style={{ transformStyle: "preserve-3d" }}
       >
         {/* Front */}
-        <div className="absolute inset-0 glass-card rounded-xl p-8 flex flex-col backface-hidden" style={{ backfaceVisibility: "hidden" }}>
+        <div className="absolute inset-0 glass-card rounded-xl p-8 flex flex-col [backface-visibility:hidden]">
           <div className={`w-12 h-12 rounded-lg bg-gradient-to-br ${feature.color} flex items-center justify-center mb-5`}>
             <feature.icon className="w-6 h-6 text-primary" />
           </div>
           <h3 className="font-display font-semibold text-xl text-foreground mb-3">
             {feature.title}
           </h3>
+          {!isAvailableOnWeb && (
+            <p className="font-body text-xs uppercase tracking-wide text-primary mb-2">
+              App only
+            </p>
+          )}
           <p className="font-body text-muted-foreground leading-relaxed text-sm">
             {feature.description.split('.')[0]}.
           </p>
@@ -101,8 +116,7 @@ const FeatureCard = ({ feature, index }: { feature: typeof features[0]; index: n
 
         {/* Back */}
         <div
-          className="absolute inset-0 glass-card rounded-xl p-8 flex flex-col items-center justify-center text-center border-primary/30"
-          style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
+          className="absolute inset-0 glass-card rounded-xl p-8 flex flex-col items-center justify-center text-center border-primary/30 [backface-visibility:hidden] [transform:rotateY(180deg)]"
         >
           <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4`}>
             <feature.icon className="w-8 h-8 text-primary" />
@@ -110,6 +124,11 @@ const FeatureCard = ({ feature, index }: { feature: typeof features[0]; index: n
           <h3 className="font-display font-semibold text-lg text-primary mb-2">
             {feature.title}
           </h3>
+          {!isAvailableOnWeb && (
+            <p className="font-body text-xs uppercase tracking-wide text-primary mb-2">
+              Mobile app feature
+            </p>
+          )}
           <p className="font-body text-foreground text-sm leading-relaxed">
             {feature.description}
           </p>

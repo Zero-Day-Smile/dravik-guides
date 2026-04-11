@@ -1,20 +1,10 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:dravik/backend/app/repositories/supabase_user_identity_repository.dart';
 
 Future<bool> checkIfUserIsPremium() async {
-  final supabase = Supabase.instance.client;
-  final userId = supabase.auth.currentUser?.id;
-
-  if (userId == null) return false; // not logged in
-
   try {
-    final response = await supabase
-        .from('profiles')
-        .select('is_premium')
-        .eq('id', userId)
-        .single();
-
-    final isPremium = response['is_premium'] == true;
-    return isPremium;
+    final repository = SupabaseUserIdentityRepository();
+    final profile = await repository.fetchCurrentUserProfile();
+    return profile?.isPremium == true;
   } catch (error) {
     return false;
   }
